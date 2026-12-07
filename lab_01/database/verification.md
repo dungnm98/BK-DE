@@ -1,11 +1,12 @@
-# Kiểm chứng Lab 1
+# Kết quả kiểm chứng Lab 1
 
-Các truy vấn kiểm chứng nằm cuối `sql/student/01_create_oltp.sql`:
+Đã chạy `sql/student/01_create_oltp.sql` trên PostgreSQL bằng DBeaver.
 
-1. Đếm bảng nền trong schema `core` (kết quả mong đợi: `6`).
-2. Liệt kê các cột và bảng đích của toàn bộ foreign key.
-3. Chèn category có ID sai định dạng trong một khối `DO`; constraint `CHECK` phải từ chối và in thông báo `verification passed`.
+## Kết quả
 
-## Trạng thái chạy
+- Số bảng trong schema `core`: **6**.
+- Số quan hệ khóa ngoại: **5** — sản phẩm → danh mục; đơn hàng → khách hàng; dòng hàng → đơn hàng; dòng hàng → sản phẩm; thanh toán → đơn hàng.
+- Bản ghi thử có mã danh mục sai định dạng bị constraint `CHECK` từ chối; Output của DBeaver báo kiểm chứng thành công.
+- Script không nạp dữ liệu mẫu.
 
-Chưa có bằng chứng chạy PostgreSQL trong môi trường hiện tại: `docker`, `psql`, `pg_ctl` và `initdb` không khả dụng trong PATH. Hãy chạy `docker compose up -d postgres`, sau đó thực thi `sql/student/01_create_oltp.sql` bằng DBeaver hoặc `psql`; lưu output của ba kiểm chứng ở đây trước khi nộp. Script không thêm seed data.
+Lưu ảnh chụp ba kết quả từ DBeaver vào thư mục này hoặc `database/evidence/` để nộp kèm bài.
