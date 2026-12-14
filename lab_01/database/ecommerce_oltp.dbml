@@ -6,7 +6,7 @@ Project ecommerce_oltp {
 Table core.categories {
   category_id varchar(6) [pk, not null, note: 'Ví dụ CAT001'] // Mã danh mục.
   category_name varchar(150) [not null, unique] // Tên danh mục, không được trùng.
-  description text // Mô tả danh mục.
+  parent_category_id varchar(6) // Danh mục cha, có thể để trống.
   source_system text [not null] // Hệ thống nguồn cung cấp dữ liệu.
   ingested_at timestamptz [not null] // Thời điểm dữ liệu được nạp vào nền tảng.
   created_at timestamptz [not null] // Thời điểm bản ghi được tạo.
@@ -15,10 +15,11 @@ Table core.categories {
 
 Table core.customers {
   customer_id varchar(9) [pk, not null, note: 'Ví dụ CUS000001'] // Mã khách hàng.
-  first_name varchar(100) [not null] // Tên khách hàng.
-  last_name varchar(100) [not null] // Họ khách hàng.
+  full_name varchar(200) [not null] // Họ tên đầy đủ.
   email varchar(254) [not null, unique] // Địa chỉ email hợp lệ và duy nhất.
   phone varchar(30) // Số điện thoại khách hàng.
+  city varchar(100) // Thành phố của khách hàng.
+  customer_segment varchar(20) // Phân khúc khách hàng.
   status varchar(8) [not null, note: 'active hoặc inactive'] // Trạng thái khách hàng.
   source_system text [not null] // Hệ thống nguồn cung cấp dữ liệu.
   ingested_at timestamptz [not null] // Thời điểm dữ liệu được nạp vào nền tảng.
@@ -30,8 +31,7 @@ Table core.products {
   product_id varchar(9) [pk, not null, note: 'Ví dụ PRD000001'] // Mã sản phẩm.
   category_id varchar(6) [not null] // Mã danh mục của sản phẩm.
   product_name varchar(200) [not null] // Tên sản phẩm.
-  description text // Mô tả sản phẩm.
-  sale_price numeric(14,2) [not null] // Giá bán bằng VND, không âm.
+  unit_price numeric(14,2) [not null] // Giá bán bằng VND, không âm.
   cost_price numeric(14,2) [not null] // Giá vốn bằng VND, không âm.
   status varchar(12) [not null, note: 'active, inactive hoặc discontinued'] // Trạng thái sản phẩm.
   source_system text [not null] // Hệ thống nguồn cung cấp dữ liệu.
@@ -45,7 +45,9 @@ Table core.orders {
   customer_id varchar(9) [not null] // Mã khách hàng đặt đơn.
   order_date timestamptz [not null] // Thời điểm đặt hàng, có múi giờ.
   status varchar(10) [not null, note: 'pending, confirmed, shipped, completed hoặc cancelled'] // Trạng thái đơn hàng.
+  shipping_city varchar(100) // Thành phố giao hàng.
   channel varchar(10) [not null, note: 'web, mobile_app hoặc social'] // Kênh phát sinh đơn hàng.
+  order_total numeric(14,2) [not null] // Tổng tiền đơn hàng theo nguồn.
   source_system text [not null] // Hệ thống nguồn cung cấp dữ liệu.
   ingested_at timestamptz [not null] // Thời điểm dữ liệu được nạp vào nền tảng.
   created_at timestamptz [not null] // Thời điểm bản ghi được tạo.
@@ -70,7 +72,7 @@ Table core.payments {
   order_id varchar(9) [not null] // Mã đơn hàng được thanh toán.
   payment_date timestamptz [not null] // Thời điểm thanh toán, từ ngày đặt hàng trở đi.
   amount numeric(14,2) [not null] // Số tiền thanh toán bằng VND, không âm.
-  status varchar(8) [not null, note: 'pending, success, failed hoặc refunded'] // Trạng thái thanh toán.
+  payment_status varchar(8) [not null, note: 'pending, success, failed hoặc refunded'] // Trạng thái thanh toán.
   payment_method varchar(13) [not null, note: 'cash, bank_transfer, card hoặc e_wallet'] // Phương thức thanh toán.
   source_system text [not null] // Hệ thống nguồn cung cấp dữ liệu.
   ingested_at timestamptz [not null] // Thời điểm dữ liệu được nạp vào nền tảng.
@@ -79,6 +81,7 @@ Table core.payments {
 }
 
 Ref: core.products.category_id > core.categories.category_id
+Ref: core.categories.parent_category_id > core.categories.category_id
 Ref: core.orders.customer_id > core.customers.customer_id
 Ref: core.order_items.order_id > core.orders.order_id
 Ref: core.order_items.product_id > core.products.product_id

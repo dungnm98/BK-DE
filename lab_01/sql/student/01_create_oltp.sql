@@ -1,5 +1,5 @@
 -- Bài thực hành 1: tạo mô hình OLTP theo yêu cầu nghiệp vụ và hợp đồng dữ liệu thương mại điện tử.
--- Có thể chạy lại script; các bảng và chỉ mục đã tồn tại sẽ được giữ nguyên.
+-- Có thể chạy lại trên cùng schema. Nếu đổi cấu trúc bảng, cần reset schema hoặc viết migration trước khi chạy lại.
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS core;
@@ -7,7 +7,7 @@ CREATE SCHEMA IF NOT EXISTS core;
 CREATE TABLE IF NOT EXISTS core.categories (
     category_id VARCHAR(6) PRIMARY KEY CHECK (category_id ~ '^CAT[0-9]{3}$'), -- Mã danh mục, ví dụ CAT001.
     category_name VARCHAR(150) NOT NULL UNIQUE, -- Tên danh mục, không được trùng.
-    description TEXT, -- Mô tả danh mục.
+    parent_category_id VARCHAR(6) REFERENCES core.categories(category_id) ON UPDATE CASCADE ON DELETE SET NULL,
     source_system TEXT NOT NULL DEFAULT 'ecommerce', -- Hệ thống nguồn cung cấp dữ liệu.
     ingested_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- Thời điểm dữ liệu được nạp vào nền tảng.
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- Thời điểm bản ghi được tạo.
@@ -16,10 +16,11 @@ CREATE TABLE IF NOT EXISTS core.categories (
 
 CREATE TABLE IF NOT EXISTS core.customers (
     customer_id VARCHAR(9) PRIMARY KEY CHECK (customer_id ~ '^CUS[0-9]{6}$'), -- Mã khách hàng, ví dụ CUS000001.
-    first_name VARCHAR(100) NOT NULL, -- Tên khách hàng.
-    last_name VARCHAR(100) NOT NULL, -- Họ khách hàng.
+    full_name VARCHAR(200) NOT NULL,
     email VARCHAR(254) NOT NULL UNIQUE CHECK (email ~* '^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'), -- Địa chỉ email hợp lệ và duy nhất.
     phone VARCHAR(30), -- Số điện thoại khách hàng.
+    city VARCHAR(100),
+    customer_segment VARCHAR(20),
     status VARCHAR(8) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')), -- Trạng thái khách hàng: active hoặc inactive.
     source_system TEXT NOT NULL DEFAULT 'ecommerce', -- Hệ thống nguồn cung cấp dữ liệu.
     ingested_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- Thời điểm dữ liệu được nạp vào nền tảng.
@@ -31,8 +32,7 @@ CREATE TABLE IF NOT EXISTS core.products (
     product_id VARCHAR(9) PRIMARY KEY CHECK (product_id ~ '^PRD[0-9]{6}$'), -- Mã sản phẩm, ví dụ PRD000001.
     category_id VARCHAR(6) NOT NULL REFERENCES core.categories(category_id) ON UPDATE CASCADE ON DELETE RESTRICT, -- Mã danh mục của sản phẩm.
     product_name VARCHAR(200) NOT NULL, -- Tên sản phẩm.
-    description TEXT, -- Mô tả sản phẩm.
-    sale_price NUMERIC(14,2) NOT NULL CHECK (sale_price >= 0), -- Giá bán bằng VND, không âm.
+    unit_price NUMERIC(14,2) NOT NULL CHECK (unit_price >= 0), -- Giá bán bằng VND, không âm.
     cost_price NUMERIC(14,2) NOT NULL CHECK (cost_price >= 0), -- Giá vốn bằng VND, không âm.
     status VARCHAR(12) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'discontinued')), -- Trạng thái sản phẩm.
     source_system TEXT NOT NULL DEFAULT 'ecommerce', -- Hệ thống nguồn cung cấp dữ liệu.
@@ -46,7 +46,9 @@ CREATE TABLE IF NOT EXISTS core.orders (
     customer_id VARCHAR(9) NOT NULL REFERENCES core.customers(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT, -- Mã khách hàng đặt đơn.
     order_date TIMESTAMPTZ NOT NULL, -- Thời điểm đặt hàng, có múi giờ.
     status VARCHAR(10) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'shipped', 'completed', 'cancelled')), -- Trạng thái đơn hàng.
+    shipping_city VARCHAR(100),
     channel VARCHAR(10) NOT NULL CHECK (channel IN ('web', 'mobile_app', 'social')), -- Kênh phát sinh đơn hàng.
+    order_total NUMERIC(14,2) NOT NULL CHECK (order_total >= 0),
     source_system TEXT NOT NULL DEFAULT 'ecommerce', -- Hệ thống nguồn cung cấp dữ liệu.
     ingested_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- Thời điểm dữ liệu được nạp vào nền tảng.
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- Thời điểm bản ghi được tạo.
@@ -71,7 +73,7 @@ CREATE TABLE IF NOT EXISTS core.payments (
     order_id VARCHAR(9) NOT NULL REFERENCES core.orders(order_id) ON UPDATE CASCADE ON DELETE RESTRICT, -- Mã đơn hàng được thanh toán.
     payment_date TIMESTAMPTZ NOT NULL, -- Thời điểm thanh toán, phải từ thời điểm đặt hàng trở đi.
     amount NUMERIC(14,2) NOT NULL CHECK (amount >= 0), -- Số tiền thanh toán bằng VND, không âm.
-    status VARCHAR(8) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'success', 'failed', 'refunded')), -- Trạng thái thanh toán.
+    payment_status VARCHAR(8) NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'success', 'failed', 'refunded')),
     payment_method VARCHAR(13) NOT NULL CHECK (payment_method IN ('cash', 'bank_transfer', 'card', 'e_wallet')), -- Phương thức thanh toán.
     source_system TEXT NOT NULL DEFAULT 'ecommerce', -- Hệ thống nguồn cung cấp dữ liệu.
     ingested_at TIMESTAMPTZ NOT NULL DEFAULT now(), -- Thời điểm dữ liệu được nạp vào nền tảng.
@@ -120,6 +122,8 @@ FOR EACH ROW EXECUTE FUNCTION core.enforce_order_date_after_payment();
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON core.products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_updated_at ON core.products(updated_at);
 CREATE INDEX IF NOT EXISTS idx_customers_updated_at ON core.customers(updated_at);
+CREATE INDEX IF NOT EXISTS idx_customers_city_status ON core.customers(city, status);
+CREATE INDEX IF NOT EXISTS idx_customers_segment ON core.customers(customer_segment);
 CREATE INDEX IF NOT EXISTS idx_orders_customer_date ON core.orders(customer_id, order_date);
 CREATE INDEX IF NOT EXISTS idx_orders_updated_at ON core.orders(updated_at);
 CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON core.order_items(order_id);
