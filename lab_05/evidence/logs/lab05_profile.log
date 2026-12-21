@@ -1,0 +1,18 @@
+2026-12-21T13:26:27+0700 INFO lab05.profile profiled dataset=customers rows=100 columns=10 missing_cells=0 duplicate_rows=0
+2026-12-21T13:26:27+0700 INFO lab05.profile profiled dataset=products rows=50 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T13:26:27+0700 INFO lab05.profile profiled dataset=orders rows=600 columns=10 missing_cells=0 duplicate_rows=0
+2026-12-21T13:26:27+0700 INFO lab05.profile profiled dataset=order_items rows=1533 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T13:26:27+0700 INFO lab05.profile profiled dataset=payments rows=536 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T13:26:27+0700 INFO lab05.profile saved profiling evidence path=F:\BK-DE\BK-DE\lab_05\evidence\profile_day_2026-07-01.json
+2026-12-21T13:29:41+0700 INFO lab05.profile profiled dataset=customers rows=100 columns=10 missing_cells=0 duplicate_rows=0
+2026-12-21T13:29:41+0700 INFO lab05.profile profiled dataset=products rows=50 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T13:29:41+0700 INFO lab05.profile profiled dataset=orders rows=600 columns=10 missing_cells=0 duplicate_rows=0
+2026-12-21T13:29:41+0700 INFO lab05.profile profiled dataset=order_items rows=1533 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T13:29:41+0700 INFO lab05.profile profiled dataset=payments rows=536 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T13:29:41+0700 INFO lab05.profile saved profiling evidence path=F:\BK-DE\BK-DE\lab_05\evidence\profile_day_2026-07-01.json
+2026-12-21T15:15:01+0700 INFO lab05.profile profiled dataset=customers rows=100 columns=10 missing_cells=0 duplicate_rows=0
+2026-12-21T15:15:01+0700 INFO lab05.profile profiled dataset=products rows=50 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T15:15:01+0700 INFO lab05.profile profiled dataset=orders rows=600 columns=10 missing_cells=0 duplicate_rows=0
+2026-12-21T15:15:01+0700 INFO lab05.profile profiled dataset=order_items rows=1533 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T15:15:01+0700 INFO lab05.profile profiled dataset=payments rows=536 columns=9 missing_cells=0 duplicate_rows=0
+2026-12-21T15:15:01+0700 INFO lab05.profile saved profiling evidence path=F:\BK-DE\BK-DE\lab_05\evidence\profile_day_2026-07-01.json

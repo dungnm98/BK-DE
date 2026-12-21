@@ -1,0 +1,217 @@
+{
+  "batch_directory": "data\\incremental\\day_2026-07-01",
+  "generated_at_utc": "2026-12-21T08:15:01.749020+00:00",
+  "datasets": {
+    "customers": {
+      "row_count": 100,
+      "column_count": 10,
+      "column_names": [
+        "customer_id",
+        "full_name",
+        "email",
+        "phone",
+        "city",
+        "customer_segment",
+        "status",
+        "source_system",
+        "created_at",
+        "updated_at"
+      ],
+      "missing_by_column": {
+        "customer_id": 0,
+        "full_name": 0,
+        "email": 0,
+        "phone": 0,
+        "city": 0,
+        "customer_segment": 0,
+        "status": 0,
+        "source_system": 0,
+        "created_at": 0,
+        "updated_at": 0
+      },
+      "duplicate_rows": 0,
+      "source_file": "customers_daily.csv",
+      "source_sha256": "de5056059cd441094a5e99a24e28b1a50fb118f55104d972ef333ef0d4fb7431",
+      "source_unchanged": true,
+      "normalized_dtypes": {
+        "customer_id": "string",
+        "full_name": "string",
+        "email": "string",
+        "phone": "string",
+        "city": "string",
+        "customer_segment": "string",
+        "status": "string",
+        "source_system": "string",
+        "created_at": "datetime64[ns, UTC]",
+        "updated_at": "datetime64[ns, UTC]"
+      }
+    },
+    "products": {
+      "row_count": 50,
+      "column_count": 9,
+      "column_names": [
+        "product_id",
+        "category_id",
+        "product_name",
+        "unit_price",
+        "cost_price",
+        "status",
+        "source_system",
+        "created_at",
+        "updated_at"
+      ],
+      "missing_by_column": {
+        "product_id": 0,
+        "category_id": 0,
+        "product_name": 0,
+        "unit_price": 0,
+        "cost_price": 0,
+        "status": 0,
+        "source_system": 0,
+        "created_at": 0,
+        "updated_at": 0
+      },
+      "duplicate_rows": 0,
+      "source_file": "products_daily.csv",
+      "source_sha256": "2b573b0a7e3218d6fd93a179a79e9adf95b02cdd9cbcb73e39233b501b73755b",
+      "source_unchanged": true,
+      "normalized_dtypes": {
+        "product_id": "string",
+        "category_id": "string",
+        "product_name": "string",
+        "unit_price": "Float64",
+        "cost_price": "Float64",
+        "status": "string",
+        "source_system": "string",
+        "created_at": "datetime64[ns, UTC]",
+        "updated_at": "datetime64[ns, UTC]"
+      }
+    },
+    "orders": {
+      "row_count": 600,
+      "column_count": 10,
+      "column_names": [
+        "order_id",
+        "customer_id",
+        "order_date",
+        "status",
+        "shipping_city",
+        "channel",
+        "order_total",
+        "source_system",
+        "created_at",
+        "updated_at"
+      ],
+      "missing_by_column": {
+        "order_id": 0,
+        "customer_id": 0,
+        "order_date": 0,
+        "status": 0,
+        "shipping_city": 0,
+        "channel": 0,
+        "order_total": 0,
+        "source_system": 0,
+        "created_at": 0,
+        "updated_at": 0
+      },
+      "duplicate_rows": 0,
+      "source_file": "orders_daily.csv",
+      "source_sha256": "3f8cb61ff41347c6a4a6e1e2762a695cdaf14b1effd6df821cfa13459bc79320",
+      "source_unchanged": true,
+      "normalized_dtypes": {
+        "order_id": "string",
+        "customer_id": "string",
+        "order_date": "datetime64[ns, UTC]",
+        "status": "string",
+        "shipping_city": "string",
+        "channel": "string",
+        "order_total": "Float64",
+        "source_system": "string",
+        "created_at": "datetime64[ns, UTC]",
+        "updated_at": "datetime64[ns, UTC]"
+      }
+    },
+    "order_items": {
+      "row_count": 1533,
+      "column_count": 9,
+      "column_names": [
+        "order_item_id",
+        "order_id",
+        "product_id",
+        "quantity",
+        "unit_price",
+        "discount_amount",
+        "source_system",
+        "created_at",
+        "updated_at"
+      ],
+      "missing_by_column": {
+        "order_item_id": 0,
+        "order_id": 0,
+        "product_id": 0,
+        "quantity": 0,
+        "unit_price": 0,
+        "discount_amount": 0,
+        "source_system": 0,
+        "created_at": 0,
+        "updated_at": 0
+      },
+      "duplicate_rows": 0,
+      "source_file": "order_items_daily.csv",
+      "source_sha256": "b01e7564a355e6b95a4f302ba2c84e8b32ad02c717fe5add0bb7f7d0acdfcfde",
+      "source_unchanged": true,
+      "normalized_dtypes": {
+        "order_item_id": "string",
+        "order_id": "string",
+        "product_id": "string",
+        "quantity": "Int64",
+        "unit_price": "Float64",
+        "discount_amount": "Float64",
+        "source_system": "string",
+        "created_at": "datetime64[ns, UTC]",
+        "updated_at": "datetime64[ns, UTC]"
+      }
+    },
+    "payments": {
+      "row_count": 536,
+      "column_count": 9,
+      "column_names": [
+        "payment_id",
+        "order_id",
+        "payment_date",
+        "payment_method",
+        "payment_status",
+        "amount",
+        "source_system",
+        "created_at",
+        "updated_at"
+      ],
+      "missing_by_column": {
+        "payment_id": 0,
+        "order_id": 0,
+        "payment_date": 0,
+        "payment_method": 0,
+        "payment_status": 0,
+        "amount": 0,
+        "source_system": 0,
+        "created_at": 0,
+        "updated_at": 0
+      },
+      "duplicate_rows": 0,
+      "source_file": "payments_daily.json",
+      "source_sha256": "ad760ad4e82cb28e06ca47dda05e8e4e68360d39c93cc22dc167d0d76f2b3397",
+      "source_unchanged": true,
+      "normalized_dtypes": {
+        "payment_id": "string",
+        "order_id": "string",
+        "payment_date": "datetime64[ns, UTC]",
+        "payment_method": "string",
+        "payment_status": "string",
+        "amount": "Float64",
+        "source_system": "string",
+        "created_at": "datetime64[ns, UTC]",
+        "updated_at": "datetime64[ns, UTC]"
+      }
+    }
+  }
+}
